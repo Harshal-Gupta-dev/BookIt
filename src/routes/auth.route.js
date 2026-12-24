@@ -21,4 +21,6 @@ authRoute.post("/generate-otp",authController.sendLoginOtpController)
 
 authRoute.post("/login",authController.loginUserController)
 
+authRoute.post("/logout",authController.logoutUserController)
+
 module.exports= authRoute

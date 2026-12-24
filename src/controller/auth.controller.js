@@ -3,7 +3,7 @@ const otpModel = require("../models/otp.model")
 const crypto = require("crypto")
 const bcryptjs = require("bcryptjs")
 const jwt = require("jsonwebtoken")
-
+const tokenBlacklistModel = require("../models/tokenblacklist.model")
 /**
  * @method generateAndSaveOtp
  * @description Generate a 6-digit OTP, hash it, and store it temporarily
@@ -199,9 +199,30 @@ async function loginUserController(req, res) {
     })
 }
 
+async function logoutUserController(req, res) {
+    const token = req.cookies.token || req.headers.authrization?.split(" ")[1]
+
+    if (!token) {
+        return res.status(400).json({
+            message: "Token not found"
+        })
+    }
+    await tokenBlacklistModel.create({
+        token: token
+    })
+
+    res.cookie("token", "")
+
+    return res.status(200).json({
+        message: "user logout successfully"
+    })
+
+}
+
 module.exports = {
     sendRegisterOtpController,
     verifyRegisterOtpController,
     sendLoginOtpController,
-    loginUserController
+    loginUserController,
+    logoutUserController
 }
